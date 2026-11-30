@@ -21,6 +21,9 @@ class AsyncBattleRepository:
     def __init__(self, connection: AsyncConnection[TupleRow]):
         self.connection: AsyncConnection[TupleRow] = connection
 
+    def transaction(self):
+        return self.connection.transaction()
+
     async def create_characters_pool(self, limit: int) -> list[DbCharacter]:
         async with self.connection.cursor(row_factory=class_row(DbCharacter)) as cur:
             _ = await cur.execute(
@@ -127,7 +130,17 @@ class AsyncBattleRepository:
 
         return (battle, db_characters_pool)
 
-    async def get_battle_details(self, battle_id: UUID) -> DbBattleDetails | None:
+    async def get_battle_details(self, battle_id: UUID, for_update: bool = False) -> DbBattleDetails | None:
+
+        _SELECT_BATTLE_SQL = """
+            select "Id", "CreatedAt", "ResolvedAt", "RoundCount"
+            from public."Battles"
+            where "Id" = %s
+        """
+        _SELECT_BATTLE_FOR_UPDATE_SQL = _SELECT_BATTLE_SQL + " for update"
+
+        battle_sql = _SELECT_BATTLE_FOR_UPDATE_SQL if for_update else _SELECT_BATTLE_SQL
+
         async with (
             self.connection.cursor(row_factory=class_row(DbBattle)) as battle_cur,
             self.connection.cursor(row_factory=class_row(DbPoolCharacter)) as pool_cur,
@@ -136,11 +149,7 @@ class AsyncBattleRepository:
         ):
             params = (battle_id,)
             _ = await battle_cur.execute(
-                """
-                    select "Id", "CreatedAt", "ResolvedAt", "RoundCount"
-                    from public."Battles"
-                    where "Id" = %s
-                """,
+                battle_sql,
                 params,
             )
             _ = await pool_cur.execute(
@@ -149,6 +158,7 @@ class AsyncBattleRepository:
                     from public."BattlePools" bp
                     join public."Characters" c on bp."CharacterId" = c."Id"
                     where bp."BattleId" = %s
+                    order by c."Id"
                 """,
                 params,
             )
@@ -157,6 +167,7 @@ class AsyncBattleRepository:
                     select "Id", "BattleId", "Round", "WinnerId", "LoserId", "CreatedAt"
                     from public."BattleMatches"
                     where "BattleId" = %s
+                    order by "Id"
                 """,
                 params,
             )

@@ -2,6 +2,7 @@ import asyncio
 import os
 
 from numpy import random
+from psycopg.conninfo import make_conninfo
 from psycopg_pool import AsyncConnectionPool
 
 from anibattle.db.repository import AsyncBattleRepository
@@ -9,15 +10,16 @@ from anibattle.services.battle_service import BattleContext, get_next_pair
 
 
 async def main():
-    DATABASE = os.environ["DATABASE"]
-    PASSWORD = os.environ["PASSWORD"]
-    USERNAME = os.environ["USERNAME"]
-    HOST = os.environ["HOST"]
-    PORT = os.environ["PORT"]
-    CONNECTION_URL = f"postgresql://{USERNAME}:{PASSWORD}@{HOST}:{PORT}/{DATABASE}"
+    conninfo = make_conninfo(
+        dbname=os.environ["DB_NAME"],
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
+        host=os.environ["DB_HOST"],
+        port=os.environ["DB_PORT"],
+    )
 
     async with (
-        AsyncConnectionPool(CONNECTION_URL, open=False) as pool,
+        AsyncConnectionPool(conninfo, open=False) as pool,
         pool.connection() as conn,
     ):
         repository = AsyncBattleRepository(conn)

@@ -3,6 +3,7 @@ from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
+from sqlalchemy.engine import URL
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -18,12 +19,18 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 
-DATABASE = os.environ["DATABASE"]
-PASSWORD = os.environ["PASSWORD"]
-USERNAME = os.environ["USERNAME"]
-HOST = os.environ["HOST"]
-PORT = os.environ["PORT"]
-DATABASE_URL = f"postgresql+psycopg://{USERNAME}:{PASSWORD}@{HOST}:{PORT}/{DATABASE}"
+DATABASE_URL = (
+    URL.create(
+        "postgresql+psycopg",
+        username=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
+        host=os.environ["DB_HOST"],
+        port=int(os.environ["DB_PORT"]),
+        database=os.environ["DB_NAME"],
+    )
+    .render_as_string(hide_password=False)
+    .replace("%", "%%")
+)
 
 config.set_main_option("sqlalchemy.url", DATABASE_URL)
 target_metadata = None

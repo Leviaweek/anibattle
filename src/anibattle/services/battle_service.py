@@ -1,10 +1,9 @@
+import hashlib
 from collections.abc import Callable
 from dataclasses import dataclass
 from math import ceil, log2
 from typing import final, override
 from uuid import UUID
-
-from numpy.random import Generator
 
 from anibattle.db.entities import (
     DbBattleDetails,
@@ -174,22 +173,29 @@ class BattleState:
         return "\n".join(lines)
 
 
-def get_next_pair(battle_context: BattleContext, rng: Generator) -> tuple[DbPoolCharacter, DbPoolCharacter]:
+def get_next_pair(battle_context: BattleContext) -> tuple[DbPoolCharacter, DbPoolCharacter]:
+
+    if battle_context.is_finished:
+        raise ValueError("Battle is already finished.")
 
     state = battle_context.calculate_state()
 
     candidates, opponents, elo = state.candidates, state.opponents, state.elo
 
-    first = max(candidates, key=lambda c: (elo[c.id], rng.random()))
+    first = max(candidates, key=lambda c: (elo[c.id], pair_tiebreak(battle_context.battle_id, battle_context.current_round, 1, c.id)))
     candidates.remove(first)
 
     pool = [c for c in candidates if c.id not in opponents[first.id]] or candidates
 
     second = min(
         pool,
-        key=lambda c: (abs(elo[c.id] - elo[first.id]), rng.random()),
+        key=lambda c: (abs(elo[c.id] - elo[first.id]), pair_tiebreak(battle_context.battle_id, battle_context.current_round, 2, c.id)),
     )
     return first, second
+
+
+def pair_tiebreak(battle_id: UUID, match_index: int, slot: int, character_id: UUID) -> bytes:
+    return hashlib.sha256(f"{battle_id}:{match_index}:{slot}:{character_id}".encode()).digest()
 
 
 def print_ratings(state: BattleState, characters: list[DbPoolCharacter], battle_id: UUID) -> None:

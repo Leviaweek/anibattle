@@ -11,5 +11,21 @@ class GetBattleResponse(Dto, frozen=True):
     characters_pool: list[PoolCharacterDto]
 
 
-class GetBattleNotFoundResponse(Dto, frozen=True):
+class BattleNotFoundResponse(Dto, frozen=True):
     detail: str = "Battle not found"
+
+
+class CreateBattlRequest(Dto, frozen=True):
+    pool_size: int
+
+
+class CreateBattleResponse(Dto, frozen=True):
+    battle_id: UUID
+    round_count: int
+    resolved_at: datetime | None = None
+    characters_pool: list[PoolCharacterDto]
+
+
+class GetPairResponse(Dto, frozen=True):
+    character1_id: UUID
+    character2_id: UUID

@@ -18,3 +18,4 @@ wheels/
 
 *.md
 !README.md
+.obsidian/

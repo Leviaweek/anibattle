@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+from psycopg.conninfo import make_conninfo
 from psycopg_pool import ConnectionPool
 from pydantic import TypeAdapter
 
@@ -31,15 +32,16 @@ SEED_PATH = Path(__file__).resolve().parents[3] / "seed.json"
 if __name__ == "__main__":
     anime_list = TypeAdapter(list[AnimeDto]).validate_json(SEED_PATH.read_text(encoding="utf-8"))
 
-    DATABASE = os.environ["DATABASE"]
-    PASSWORD = os.environ["PASSWORD"]
-    USERNAME = os.environ["USERNAME"]
-    HOST = os.environ["HOST"]
-    PORT = os.environ["PORT"]
-    CONNECTION_URL = f"postgresql://{USERNAME}:{PASSWORD}@{HOST}:{PORT}/{DATABASE}"
+    conninfo = make_conninfo(
+        dbname=os.environ["DB_NAME"],
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
+        host=os.environ["DB_HOST"],
+        port=os.environ["DB_PORT"],
+    )
 
     with (
-        ConnectionPool(CONNECTION_URL) as pool,
+        ConnectionPool(conninfo) as pool,
         pool.connection() as conn,
         conn.cursor() as cursor,
     ):
