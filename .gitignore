@@ -16,6 +16,6 @@ wheels/
 .zed/
 *.ipynb
 
-*.md
-!README.md
 .obsidian/
+todo.md
+log.md
