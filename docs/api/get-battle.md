@@ -24,14 +24,29 @@ service: svc-battle
 
 ## Responses
 
-| Код   | Когда           | Тело                                                                                  |
-| ----- | --------------- | ------------------------------------------------------------------------------------- |
-| `200` |                 | `{ battle_id: uuid, round_count: int, resolved_at datetime \| none, character_pool }` |
-| `404` | Баттл не найден | `{ "detail": str }`                                                                   |
+| Код   | Когда | Тело                               |
+| ----- | ----- | ---------------------------------- |
+| `200` |       |                                    |
+| `404` |       | `{ "detail": "Battle not found" }` |
+
+### 200 response body
+```ts
+{
+	battleId: uuid;
+	roundCount: int; 
+	resolvedAt: datetime | null;
+	charactersPool: {
+		id: uuid;
+		name: string;
+		cachedElo: float;
+		animeId: uuid;
+	}[];
+}
+```
 
 
 ## Затрагивает
 
 - Модуль: [[svc-battle]]
 
-- Читает: [[tbl-]]
+- Читает: [[tbl-battles]], [[tbl-battle-pools]], [[tbl-characters]]

@@ -47,3 +47,14 @@ class PoolCharacterDto(Dto, frozen=True):
     name: str
     cached_elo: float
     anime_id: UUID
+
+
+class CharacterRatingDto(Dto, frozen=True):
+    character_id: UUID
+    name: str
+    local_elo: float
+    global_delta: float
+    wins: int
+    losses: int
+    buchholz: float
+    sonneborn_berger: float

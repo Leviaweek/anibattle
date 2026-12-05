@@ -38,7 +38,7 @@ async def main():
 
             print(state)
 
-            (candidate1, candidate2) = get_next_pair(context, generator)
+            (candidate1, candidate2) = get_next_pair(context)
 
             winner = candidate1 if generator.random() < 0.5 else candidate2
 
@@ -53,20 +53,19 @@ async def main():
 
         context = BattleContext.from_details(details)
 
-        state = context.calculate_final_state()
+        state = context.calculate_state()
+        global_delta = context.calculate_global_delta()
 
         print(state)
 
         print_ratings(state, context.characters_pool, context.battle_id)
 
         print("Global Elo Delta:")
-        if state.global_delta is None:
-            raise RuntimeError("Global delta is None")
         for character in context.characters_pool:
-            delta = state.global_delta[character.id]
+            delta = global_delta[character.id]
             print(f"{character.name}: {delta:+.2f}")
 
-        _ = await repository.resolve_battle(battle.id, state.global_delta)
+        _ = await repository.resolve_battle(battle.id, global_delta)
 
 
 if __name__ == "__main__":

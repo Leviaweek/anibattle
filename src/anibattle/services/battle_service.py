@@ -1,10 +1,10 @@
 import hashlib
-from collections.abc import Callable
 from dataclasses import dataclass
 from math import ceil, log2
 from typing import final, override
 from uuid import UUID
 
+from anibattle.api.battles.schemas import CharacterRatingDto
 from anibattle.db.entities import (
     DbBattleDetails,
     DbBattleMatch,
@@ -16,8 +16,6 @@ from anibattle.schemas.calculations import (
     tiebreak,
     update_elo,
 )
-
-type MatchStep = Callable[[UUID, UUID], None]
 
 
 @final
@@ -35,6 +33,10 @@ class BattleContext:
         self.battles: list[DbBattleMatch] = battles
         self.round_count: int = round_count
         self.battle_id: UUID = id
+
+    @property
+    def current_match_index(self) -> int:
+        return len(self.battles) % (len(self.characters_pool) // 2)
 
     @staticmethod
     def from_details(details: DbBattleDetails) -> BattleContext:
@@ -63,90 +65,102 @@ class BattleContext:
             raise ValueError("The number of characters must be even and at least 2.")
         return ceil(log2(pool_size))
 
-    def _get_elo_step(self, elo: dict[UUID, float]) -> MatchStep:
-        def step(winner_id: UUID, loser_id: UUID) -> None:
-            elo[winner_id], elo[loser_id] = update_elo(elo[winner_id], elo[loser_id], 1.0, k_factor=self.K)
+    def calculate_elo(self) -> dict[UUID, float]:
+        elo = {c.id: 1000.0 for c in self.characters_pool}
+        for match in self.battles:
+            elo[match.winner_id], elo[match.loser_id] = update_elo(
+                elo[match.winner_id],
+                elo[match.loser_id],
+                1.0,
+                k_factor=self.K,
+            )
+        return elo
 
-        return step
+    def calculate_played(self) -> dict[UUID, int]:
+        played = {c.id: 0 for c in self.characters_pool}
+        for match in self.battles:
+            played[match.winner_id] += 1
+            played[match.loser_id] += 1
+        return played
 
-    def _get_played_step(self, played: dict[UUID, int]) -> MatchStep:
-        def step(winner_id: UUID, loser_id: UUID) -> None:
-            played[winner_id] += 1
-            played[loser_id] += 1
+    def calculate_opponents(self) -> dict[UUID, set[UUID]]:
+        opponents: dict[UUID, set[UUID]] = {c.id: set() for c in self.characters_pool}
+        for match in self.battles:
+            opponents[match.winner_id].add(match.loser_id)
+            opponents[match.loser_id].add(match.winner_id)
+        return opponents
 
-        return step
+    def calculate_defeated(self) -> dict[UUID, set[UUID]]:
+        defeated: dict[UUID, set[UUID]] = {c.id: set() for c in self.characters_pool}
+        for match in self.battles:
+            defeated[match.winner_id].add(match.loser_id)
+        return defeated
 
-    def _get_opponents_step(self, opponents: dict[UUID, set[UUID]]) -> MatchStep:
-        def step(winner_id: UUID, loser_id: UUID) -> None:
-            opponents[winner_id].add(loser_id)
-            opponents[loser_id].add(winner_id)
+    def calculate_candidates(self, played: dict[UUID, int] | None = None) -> list[DbPoolCharacter]:
+        if played is None:
+            played = self.calculate_played()
+        return [c for c in self.characters_pool if played[c.id] == self.current_round]
 
-        return step
-
-    def _get_defeated_step(self, defeated: dict[UUID, set[UUID]]) -> MatchStep:
-        def step(winner_id: UUID, loser_id: UUID) -> None:
-            defeated[winner_id].add(loser_id)
-
-        return step
-
-    def _get_global_step(
-        self,
-        start_elo: dict[UUID, float],
-        deltas: dict[UUID, float],
-    ) -> MatchStep:
-        def step(winner_id: UUID, loser_id: UUID) -> None:
-            winner_elo, loser_elo = start_elo[winner_id], start_elo[loser_id]
-            winner_new_elo, loser_new_elo = update_elo(winner_elo, loser_elo, 1.0, k_factor=self.K)
-            deltas[winner_id] += winner_new_elo - winner_elo
-            deltas[loser_id] += loser_new_elo - loser_elo
-
-        return step
-
-    def _build_state(self, with_global: bool) -> BattleState:
-        ids = [c.id for c in self.characters_pool]
-        elo = {i: 1000.0 for i in ids}
-        played = {i: 0 for i in ids}
-        opponents: dict[UUID, set[UUID]] = {i: set() for i in ids}
-        defeated: dict[UUID, set[UUID]] = {i: set() for i in ids}
-
-        steps = [
-            self._get_elo_step(elo),
-            self._get_played_step(played),
-            self._get_opponents_step(opponents),
-            self._get_defeated_step(defeated),
-        ]
-
-        global_delta: dict[UUID, float] | None = None
-        if with_global:
-            start_elo = {c.id: c.cached_elo for c in self.characters_pool}
-            global_delta = {i: 0.0 for i in ids}
-            steps.append(self._get_global_step(start_elo, global_delta))
-
-        self.handle_steps(self.battles, steps)
-
-        return BattleState(
-            names={c.id: c.name for c in self.characters_pool},
-            elo=elo,
-            played=played,
-            opponents=opponents,
-            candidates=[c for c in self.characters_pool if played[c.id] == self.current_round],
-            defeated=defeated,
-            global_delta=global_delta,
-        )
-
-    def calculate_state(self) -> BattleState:
-        return self._build_state(with_global=False)
-
-    def calculate_final_state(self) -> BattleState:
+    def calculate_global_delta(self) -> dict[UUID, float]:
         if not self.is_finished:
             raise ValueError("Battle is not finished.")
-        return self._build_state(with_global=True)
 
-    @staticmethod
-    def handle_steps(battles: list[DbBattleMatch], steps: list[MatchStep]) -> None:
-        for battle in battles:
-            for step in steps:
-                step(battle.winner_id, battle.loser_id)
+        start_elo = {c.id: c.cached_elo for c in self.characters_pool}
+        deltas = {c.id: 0.0 for c in self.characters_pool}
+        for match in self.battles:
+            winner_elo, loser_elo = start_elo[match.winner_id], start_elo[match.loser_id]
+            winner_new_elo, loser_new_elo = update_elo(winner_elo, loser_elo, 1.0, k_factor=self.K)
+            deltas[match.winner_id] += winner_new_elo - winner_elo
+            deltas[match.loser_id] += loser_new_elo - loser_elo
+        return deltas
+
+    def calculate_state(self) -> BattleState:
+        played = self.calculate_played()
+        return BattleState(
+            names={c.id: c.name for c in self.characters_pool},
+            elo=self.calculate_elo(),
+            played=played,
+            opponents=self.calculate_opponents(),
+            candidates=self.calculate_candidates(played),
+            defeated=self.calculate_defeated(),
+        )
+
+    def calculate_ranking(self) -> list[CharacterRatingDto]:
+        if not self.is_finished:
+            raise ValueError("Battle is not finished.")
+
+        elo = self.calculate_elo()
+        played = self.calculate_played()
+        opponents = self.calculate_opponents()
+        defeated = self.calculate_defeated()
+        global_delta = self.calculate_global_delta()
+
+        buchholz_scores = {c.id: buchholz(elo, opponents, c.id) for c in self.characters_pool}
+        sb_scores = {c.id: sonneborn_berger(elo, defeated, c.id) for c in self.characters_pool}
+
+        ranked = sorted(
+            self.characters_pool,
+            key=lambda c: (
+                -round(elo[c.id], 6),
+                -round(buchholz_scores[c.id], 6),
+                -round(sb_scores[c.id], 6),
+                tiebreak(self.battle_id, c.id),
+            ),
+        )
+
+        return [
+            CharacterRatingDto(
+                character_id=c.id,
+                name=c.name,
+                local_elo=round(elo[c.id], 2),
+                global_delta=round(global_delta[c.id], 2),
+                wins=len(defeated[c.id]),
+                losses=played[c.id] - len(defeated[c.id]),
+                buchholz=round(buchholz_scores[c.id], 2),
+                sonneborn_berger=round(sb_scores[c.id], 2),
+            )
+            for c in ranked
+        ]
 
 
 @dataclass
@@ -157,7 +171,6 @@ class BattleState:
     opponents: dict[UUID, set[UUID]]
     candidates: list[DbPoolCharacter]
     defeated: dict[UUID, set[UUID]]
-    global_delta: dict[UUID, float] | None = None
 
     @override
     def __str__(self) -> str:
@@ -174,13 +187,12 @@ class BattleState:
 
 
 def get_next_pair(battle_context: BattleContext) -> tuple[DbPoolCharacter, DbPoolCharacter]:
-
     if battle_context.is_finished:
         raise ValueError("Battle is already finished.")
 
-    state = battle_context.calculate_state()
-
-    candidates, opponents, elo = state.candidates, state.opponents, state.elo
+    elo = battle_context.calculate_elo()
+    opponents = battle_context.calculate_opponents()
+    candidates = battle_context.calculate_candidates()
 
     first = max(candidates, key=lambda c: (elo[c.id], pair_tiebreak(battle_context.battle_id, battle_context.current_round, 1, c.id)))
     candidates.remove(first)

@@ -19,7 +19,7 @@ service: svc-battle
 
 ## Body
 
-```json
+```ts
 {
 	poolSize: int
 }
@@ -28,11 +28,25 @@ service: svc-battle
 
 ## Responses
 
-| Код   | Когда   | Тело                                                                                  |
-| ----- | ------- | ------------------------------------------------------------------------------------- |
-| `201` | Успешно | `{ battle_id: uuid, round_count: int, resolved_at datetime \| none, character_pool }` |
-| `400` |         | `{ "detail": str }`                                                                   |
+| Код   | Когда                                          | Тело                                                                    |
+| ----- | ---------------------------------------------- | ----------------------------------------------------------------------- |
+| `201` | Успешно                                        |                                                                         |
+| `400` | Когда передано нечётный размер пула персонажей | `{ "detail": "The number of characters must be even and at least 2." }` |
 
+### 201 response body
+```ts
+{
+	battleId: uuid;
+	roundCount: int; 
+	resolvedAt: datetime | null;
+	charactersPool: {
+		id: uuid;
+		name: string;
+		cachedElo: float;
+		animeId: uuid;
+	}[];
+}
+```
 
 ## Затрагивает
 

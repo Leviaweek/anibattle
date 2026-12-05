@@ -29,11 +29,14 @@ tags:
 
 
 ## API 
-| Метод                  | Контракт                          | Описание |
-| ---------------------- | --------------------------------- | -------- |
-| `GET /api/battle/{id}` | [get-battle](../api/get-battle)   |          |
-| `POST /api/battle`     | [post-battle](../api/post-battle) |          |
+| Метод                          | Контракт                          | Описание                            |
+| ------------------------------ | --------------------------------- | ----------------------------------- |
+| `GET /api/battle/{id}`         | [get-battle](../api/get-battle)   | Получение батла по айди             |
+| `POST /api/battle`             | [post-battle](../api/post-battle) | Создание нового батла с пулом       |
+| `GET /api/battle/{id}/pair`    | [[get-pair]]                      | Получение следующей пары персонажей |
+| `POST /api/battle/{id}/choice` | [[make-choice]]                   | Сделать выбор из двух персонажей    |
+| `GET /api/battle/{id}/rating`  | [[get-rating]]                    | Получение рейтинга батла            |
 
 ## Данные 
-- Владеет (единственный пишет): [[tbl-]] 
-- Читает: [[tbl-]]
+- Владеет (единственный пишет): [[tbl-battles]], [[tbl-battle-pools]], [[tbl-battle-matches]] 
+- Читает: [[tbl-characters]]

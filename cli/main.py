@@ -1,7 +1,6 @@
 import asyncio
 import os
 
-from numpy import random
 from psycopg.conninfo import make_conninfo
 from psycopg_pool import AsyncConnectionPool
 
@@ -27,8 +26,6 @@ async def main():
         MATCH_COUNT = 32
         round_count = BattleContext.calculate_round_count(MATCH_COUNT)
         (battle, _) = await repository.create_battle_with_pool(MATCH_COUNT, round_count)
-        SEED = 42
-        rng = random.default_rng(SEED)
 
         for _ in range(32):
             details = await repository.get_battle_details(battle.id)
@@ -38,7 +35,7 @@ async def main():
 
             context = BattleContext.from_details(details)
 
-            pair = get_next_pair(context, rng)
+            pair = get_next_pair(context)
             print(f"Next pair: {pair[0].name} vs {pair[1].name}")
             state = context.calculate_state()
             print(state)
@@ -58,7 +55,7 @@ async def main():
 
         context = BattleContext.from_details(details)
 
-        state = context.calculate_final_state()
+        state = context.calculate_state()
         print(state)
 
 

@@ -4,7 +4,6 @@ from contextlib import asynccontextmanager
 from typing import Annotated, TypedDict, cast
 
 from fastapi import Depends, FastAPI, Request
-from numpy.random import Generator, default_rng
 from psycopg import AsyncConnection
 from psycopg.conninfo import make_conninfo
 from psycopg.rows import TupleRow
@@ -17,7 +16,6 @@ type Pool = AsyncConnectionPool[AsyncConnection[TupleRow]]
 
 class AppState(TypedDict):
     pool: Pool
-    generator: Generator
 
 
 def get_conninfo() -> str:
@@ -33,12 +31,11 @@ def get_conninfo() -> str:
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncGenerator[AppState]:
     connection_url = get_conninfo()
-    generator = default_rng()
 
     async with AsyncConnectionPool(connection_url, connection_class=AsyncConnection, open=False) as pool:
         await pool.wait()
 
-        yield {"pool": pool, "generator": generator}
+        yield {"pool": pool}
 
 
 def get_state(request: Request) -> AppState:
@@ -61,11 +58,4 @@ def get_battle_repository(
     return AsyncBattleRepository(connection)
 
 
-def get_generator(request: Request) -> Generator:
-    state = get_state(request)
-    return state["generator"]
-
-
 AsyncBattleRepositoryDep = Annotated[AsyncBattleRepository, Depends(get_battle_repository)]
-
-GeneratorDep = Annotated[Generator, Depends(get_generator)]

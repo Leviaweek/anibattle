@@ -16,6 +16,13 @@ from anibattle.db.entities import (
     create_pool_character,
 )
 
+_SELECT_BATTLE_SQL = """
+    select "Id", "CreatedAt", "ResolvedAt", "RoundCount"
+    from public."Battles"
+    where "Id" = %s
+"""
+_SELECT_BATTLE_FOR_UPDATE_SQL = _SELECT_BATTLE_SQL + " for update"
+
 
 class AsyncBattleRepository:
     def __init__(self, connection: AsyncConnection[TupleRow]):
@@ -131,13 +138,6 @@ class AsyncBattleRepository:
         return (battle, db_characters_pool)
 
     async def get_battle_details(self, battle_id: UUID, for_update: bool = False) -> DbBattleDetails | None:
-
-        _SELECT_BATTLE_SQL = """
-            select "Id", "CreatedAt", "ResolvedAt", "RoundCount"
-            from public."Battles"
-            where "Id" = %s
-        """
-        _SELECT_BATTLE_FOR_UPDATE_SQL = _SELECT_BATTLE_SQL + " for update"
 
         battle_sql = _SELECT_BATTLE_FOR_UPDATE_SQL if for_update else _SELECT_BATTLE_SQL
 

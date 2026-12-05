@@ -26,11 +26,18 @@ service: svc-battle
 
 ## Responses
 
-| Код   | Когда | Тело                                         |
-| ----- | ----- | -------------------------------------------- |
-| `200` |       | `{ character1Id: uuid, character2Id: uuid }` |
-| `404` |       | `{ "detail": str }`                          |
-
+| Код   | Когда             | Тело                                                    |
+| ----- | ----------------- | ------------------------------------------------------- |
+| `200` |                   |                                                         |
+| `404` |                   | `{ "detail": "Battle not found" }`                      |
+| `400` | Батл уже завершён | `{ "detail": "The battle has already been resolved." }` |
+### 200 Response Body
+```ts
+{
+	character1Id: uuid;
+	character2Id: uuid;
+}
+```
 ## Затрагивает
 
 - Модуль: [[svc-battle]]
