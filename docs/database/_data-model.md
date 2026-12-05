@@ -66,10 +66,10 @@ erDiagram
 ```
 
 ## Таблицы
-- [[tbl-anime]] — аниме-тайтлы
-- [[tbl-characters]] — персонажи и их глобальный Elo
-- [[tbl-cards]] — изображения/карточки в object storage
-- [[tbl-character-cards]] — связь персонажей и карточек
-- [[tbl-battles]] — баттлы
-- [[tbl-battle-pools]] — пул персонажей конкретного баттла (с `CachedElo`)
-- [[tbl-battle-matches]] — история матчей (раундов) внутри баттла
+- [tbl-anime](tbl-anime.md) — аниме-тайтлы
+- [tbl-characters](tbl-characters.md) — персонажи и их глобальный Elo
+- [tbl-cards](tbl-cards.md) — изображения/карточки в object storage
+- [tbl-character-cards](tbl-character-cards.md) — связь персонажей и карточек
+- [tbl-battles](tbl-battles.md) — баттлы
+- [tbl-battle-pools](tbl-battle-pools.md) — пул персонажей конкретного баттла (с `CachedElo`)
+- [tbl-battle-matches](tbl-battle-matches.md) — история матчей (раундов) внутри баттла

@@ -20,13 +20,13 @@ tags:
 | Поле | Тип | Null | По умолчанию | Описание |
 |---|---|---|---|---|
 | `Id` | `uuid` | ✗ | — | PK |
-| `CardId` | `uuid` | ✗ | — | FK → [[tbl-cards]].`Id` |
-| `CharacterId` | `uuid` | ✗ | — | FK → [[tbl-characters]].`Id` |
+| `CardId` | `uuid` | ✗ | — | FK → [tbl-cards](tbl-cards.md).`Id` |
+| `CharacterId` | `uuid` | ✗ | — | FK → [tbl-characters](tbl-characters.md).`Id` |
 
 ## Ключи и ограничения
 - **PK:** `Id`
-- **FK:** `CardId → [[tbl-cards]].Id` (`ON DELETE RESTRICT`)
-- **FK:** `CharacterId → [[tbl-characters]].Id` (`ON DELETE RESTRICT`)
+- **FK:** `CardId` → [tbl-cards](tbl-cards.md).`Id` (`ON DELETE RESTRICT`)
+- **FK:** `CharacterId` → [tbl-characters](tbl-characters.md).`Id` (`ON DELETE RESTRICT`)
 
 ## Индексы
 | Индекс | Поля | Тип | Зачем |

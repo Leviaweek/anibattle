@@ -26,7 +26,7 @@ tags:
 ## Ключи и ограничения
 - **PK:** `Id`
 - **UNIQUE:** `ObjectKey`
-- **Внешние ссылки на таблицу:** [[tbl-character-cards]].`CardId` (`ON DELETE RESTRICT`)
+- **Внешние ссылки на таблицу:** [tbl-character-cards](tbl-character-cards.md).`CardId` (`ON DELETE RESTRICT`)
 
 ## Индексы
 | Индекс | Поля | Тип | Зачем |

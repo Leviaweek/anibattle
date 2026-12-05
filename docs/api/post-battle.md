@@ -50,6 +50,6 @@ service: svc-battle
 
 ## Затрагивает
 
-- Модуль: [[svc-battle]]
+- Модуль: [svc-battle](../services/svc-battle.md)
 
-- Пишет: [[tbl-battles]], [[tbl-battle-pools]]
+- Пишет: [tbl-battles](../database/tbl-battles.md), [tbl-battle-pools](../database/tbl-battle-pools.md)

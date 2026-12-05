@@ -3,7 +3,7 @@ type: table
 project: anibattle
 status: draft
 storage: postgres
-owner_service: "[[svc-battle]]"
+owner_service: svc-battle
 aliases:
   - Battles
 created: 2026-11-18
@@ -27,7 +27,7 @@ tags:
 
 ## Ключи и ограничения
 - **PK:** `Id`
-- **Внешние ссылки на таблицу:** [[tbl-battle-pools]].`BattleId`, [[tbl-battle-matches]].`BattleId` (`ON DELETE RESTRICT`)
+- **Внешние ссылки на таблицу:** [tbl-battle-pools](tbl-battle-pools.md).`BattleId`, [tbl-battle-matches](tbl-battle-matches.md).`BattleId` (`ON DELETE RESTRICT`)
 
 ## Индексы
 | Индекс | Поля | Тип | Зачем |
@@ -35,5 +35,5 @@ tags:
 | PK | `Id` | btree | Поиск баттла по ID (`GET /api/battle/{id}`) |
 
 ## Кто использует
-- Владеет / пишет: [[svc-battle]]
-- Читает: [[get-battle]]
+- Владеет / пишет: [svc-battle](../services/svc-battle.md)
+- Читает: [get-battle](../api/get-battle.md)

@@ -23,12 +23,12 @@ tags:
 | `Name` | `text` | ✗ | — | Имя персонажа |
 | `Elo` | `double precision` | ✗ | `1500.0` | Глобальный рейтинг Elo |
 | `BattleCount` | `int` | ✗ | `0` | Количество завершённых баттлов |
-| `AnimeId` | `uuid` | ✗ | — | FK → [[tbl-anime]].`Id` |
+| `AnimeId` | `uuid` | ✗ | — | FK → [tbl-anime](tbl-anime.md).`Id` |
 
 ## Ключи и ограничения
 - **PK:** `Id`
-- **FK:** `AnimeId → [[tbl-anime]].Id` (`ON DELETE RESTRICT`)
-- **Внешние ссылки на таблицу:** [[tbl-character-cards]].`CharacterId`, [[tbl-battle-pools]].`CharacterId`, [[tbl-battle-matches]].`WinnerId`, [[tbl-battle-matches]].`LoserId` (`ON DELETE RESTRICT`)
+- **FK:** `AnimeId` → [tbl-anime](tbl-anime.md).`Id` (`ON DELETE RESTRICT`)
+- **Внешние ссылки на таблицу:** [tbl-character-cards](tbl-character-cards.md).`CharacterId`, [tbl-battle-pools](tbl-battle-pools.md).`CharacterId`, [tbl-battle-matches](tbl-battle-matches.md).`WinnerId`, [tbl-battle-matches](tbl-battle-matches.md).`LoserId` (`ON DELETE RESTRICT`)
 
 ## Индексы
 | Индекс | Поля | Тип | Зачем |
@@ -36,4 +36,4 @@ tags:
 | PK | `Id` | btree | Поиск персонажа по ID |
 
 ## Кто использует
-- Читает: [[svc-battle]]
+- Читает: [svc-battle](../services/svc-battle.md)

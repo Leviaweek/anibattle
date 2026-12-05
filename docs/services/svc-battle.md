@@ -29,14 +29,14 @@ tags:
 
 
 ## API 
-| Метод                          | Контракт                          | Описание                            |
-| ------------------------------ | --------------------------------- | ----------------------------------- |
-| `GET /api/battle/{id}`         | [get-battle](../api/get-battle)   | Получение батла по айди             |
-| `POST /api/battle`             | [post-battle](../api/post-battle) | Создание нового батла с пулом       |
-| `GET /api/battle/{id}/pair`    | [[get-pair]]                      | Получение следующей пары персонажей |
-| `POST /api/battle/{id}/choice` | [[make-choice]]                   | Сделать выбор из двух персонажей    |
-| `GET /api/battle/{id}/rating`  | [[get-rating]]                    | Получение рейтинга батла            |
+| Метод                          | Контракт                             | Описание                            |
+| ------------------------------ | ------------------------------------ | ----------------------------------- |
+| `GET /api/battle/{id}`         | [get-battle](../api/get-battle.md)   | Получение батла по айди             |
+| `POST /api/battle`             | [post-battle](../api/post-battle.md) | Создание нового батла с пулом       |
+| `GET /api/battle/{id}/pair`    | [get-pair](../api/get-pair.md)       | Получение следующей пары персонажей |
+| `POST /api/battle/{id}/choice` | [make-choice](../api/make-choice.md) | Сделать выбор из двух персонажей    |
+| `GET /api/battle/{id}/rating`  | [get-rating](../api/get-rating.md)   | Получение рейтинга батла            |
 
 ## Данные 
-- Владеет (единственный пишет): [[tbl-battles]], [[tbl-battle-pools]], [[tbl-battle-matches]] 
-- Читает: [[tbl-characters]]
+- Владеет (единственный пишет): [tbl-battles](../database/tbl-battles.md), [tbl-battle-pools](../database/tbl-battle-pools.md), [tbl-battle-matches](../database/tbl-battle-matches.md) 
+- Читает: [tbl-characters](../database/tbl-characters.md)

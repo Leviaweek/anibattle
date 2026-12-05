@@ -25,7 +25,7 @@ tags:
 ## Ключи и ограничения
 - **PK:** `Id`
 - **UNIQUE:** `Name`
-- **Внешние ссылки на таблицу:** [[tbl-characters]].`AnimeId` (`ON DELETE RESTRICT`)
+- **Внешние ссылки на таблицу:** [tbl-characters](tbl-characters.md).`AnimeId` (`ON DELETE RESTRICT`)
 
 ## Индексы
 | Индекс | Поля | Тип | Зачем |

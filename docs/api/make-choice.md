@@ -45,8 +45,8 @@ service: svc-battle
 
 ## Затрагивает
 
-- Модуль: [[svc-battle]]
+- Модуль: [svc-battle](../services/svc-battle.md)
 
-- Читает: [[tbl-battles]], [[tbl-battle-pools]], [[tbl-battle-matches]]
+- Читает: [tbl-battles](../database/tbl-battles.md), [tbl-battle-pools](../database/tbl-battle-pools.md), [tbl-battle-matches](../database/tbl-battle-matches.md)
 
-- Пишет: [[tbl-battles]], [[tbl-battle-matches]], [[tbl-characters]]
+- Пишет: [tbl-battles](../database/tbl-battles.md), [tbl-battle-matches](../database/tbl-battle-matches.md), [tbl-characters](../database/tbl-characters.md)
