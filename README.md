@@ -57,6 +57,7 @@ docker compose up -d db
 ### 3. Install dependencies & run migrations
 
 ```bash
+cd Backend
 uv sync
 uv run alembic upgrade head
 ```
@@ -64,12 +65,14 @@ uv run alembic upgrade head
 ### 4. Run the API server
 
 ```bash
+cd Backend
 uv run fastapi dev
 ```
 
 ## Development
 
 ```bash
+cd Backend
 uv run pytest
 uv run ruff check src cli tests
 uv run mypy src cli tests

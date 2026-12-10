@@ -10,12 +10,12 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql
-      - ./init-scripts:/docker-entrypoint-initdb.d
+      - ./Backend/init-scripts:/docker-entrypoint-initdb.d
 
   api:
     image: anibattle-api
     build:
-      context: .
+      context: ./Backend
       dockerfile: Dockerfile
 
 volumes:
